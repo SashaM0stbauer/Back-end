@@ -1,3 +1,7 @@
 databaseChangeLog:
   - include:
       file: db/changelog/changes/001-create-products-table.sql
+  - include:
+      file: db/changelog/changes/002-add-auditing-and-envers.sql
+  - include:
+      file: db/changelog/changes/003-create-spring-batch-tables.sql

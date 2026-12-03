@@ -13,11 +13,21 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: none
     show-sql: true
+    properties:
+      org.hibernate.envers.audit_table_suffix: _aud
+      org.hibernate.envers.revision_field_name: rev
+      org.hibernate.envers.revision_type_field_name: revtype
 
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
 
   security:
     oauth2:
@@ -47,3 +57,32 @@ catalog:
     host: ${CATALOG_GRPC_HOST:localhost}
     port: ${CATALOG_GRPC_PORT:9090}
     deadline-ms: ${CATALOG_GRPC_DEADLINE_MS:3000}
+
+resilience4j:
+  retry:
+    instances:
+      catalogService:
+        maxAttempts: ${RESILIENCE_RETRY_MAX_ATTEMPTS:3}
+        waitDuration: ${RESILIENCE_RETRY_WAIT_MS:500ms}
+        retryExceptions:
+          - com.example.demo.exception.CatalogServiceUnavailableException
+        ignoreExceptions:
+          - com.example.demo.exception.CatalogItemNotFoundException
+  circuitbreaker:
+    instances:
+      catalogService:
+        slidingWindowSize: ${RESILIENCE_CB_WINDOW_SIZE:4}
+        minimumNumberOfCalls: ${RESILIENCE_CB_MIN_CALLS:4}
+        failureRateThreshold: ${RESILIENCE_CB_FAILURE_RATE:50}
+        waitDurationInOpenState: ${RESILIENCE_CB_WAIT_OPEN:10s}
+        permittedNumberOfCallsInHalfOpenState: ${RESILIENCE_CB_HALF_OPEN_CALLS:2}
+        recordExceptions:
+          - com.example.demo.exception.CatalogServiceUnavailableException
+        ignoreExceptions:
+          - com.example.demo.exception.CatalogItemNotFoundException
+
+batch:
+  catalog-import:
+    chunk-size: ${BATCH_CHUNK_SIZE:10}
+    skip-limit: ${BATCH_SKIP_LIMIT:5}
+    base-dir: ${BATCH_UPLOAD_DIR:./imports}

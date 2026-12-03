@@ -1,19 +1,19 @@
 package com.example.demo.entity;
 
+import com.example.demo.audit.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 
 @Entity
 @Table(name = "shop_orders")
 @Getter
 @Setter
 @NoArgsConstructor
-public class ShopOrder {
+public class ShopOrder extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,7 +30,4 @@ public class ShopOrder {
 
     @Column(nullable = false)
     private BigDecimal totalPrice;
-
-    @Column(nullable = false)
-    private Instant createdAt = Instant.now();
 }

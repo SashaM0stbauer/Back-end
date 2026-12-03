@@ -6,9 +6,19 @@ spring:
     driver-class-name: org.h2.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+    properties:
+      org.hibernate.envers.audit_table_suffix: _aud
+      org.hibernate.envers.revision_field_name: rev
+      org.hibernate.envers.revision_type_field_name: revtype
   liquibase:
-    enabled: false
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
   autoconfigure:
     exclude:
       - org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
@@ -36,3 +46,9 @@ resilience4j:
           - com.example.demo.exception.CatalogServiceUnavailableException
         ignoreExceptions:
           - com.example.demo.exception.CatalogItemNotFoundException
+
+batch:
+  catalog-import:
+    chunk-size: ${BATCH_CHUNK_SIZE:10}
+    skip-limit: ${BATCH_SKIP_LIMIT:5}
+    base-dir: ${BATCH_UPLOAD_DIR:./imports}

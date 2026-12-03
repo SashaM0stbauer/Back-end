@@ -1,17 +1,22 @@
 package com.example.demo.entity;
 
+import com.example.demo.audit.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
+
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "products")
+@Audited
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Product {
+public class Product extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,6 +30,7 @@ public class Product {
     @Column(nullable = false)
     private BigDecimal price;
 
+    @NotAudited
     @Column(nullable = false)
     private Integer quantity;
 }
