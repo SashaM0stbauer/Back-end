@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-07T20:23:00+0200",
+    date = "2026-12-03T21:00:50+0200",
     comments = "version: 1.6.3, compiler: Eclipse JDT (IDE) 3.46.200.v20261008-1115, environment: Java 25.0.4.1 (Eclipse Adoptium)"
 )
 @Component
@@ -21,15 +21,15 @@ public class ProductMapperImpl implements ProductMapper {
             return null;
         }
 
-        ProductDto productDto = new ProductDto();
+        ProductDto.ProductDtoBuilder productDto = ProductDto.builder();
 
-        productDto.setId( entity.getId() );
-        productDto.setName( entity.getName() );
-        productDto.setPrice( entity.getPrice() );
-        productDto.setQuantity( entity.getQuantity() );
-        productDto.setSku( entity.getSku() );
+        productDto.id( entity.getId() );
+        productDto.name( entity.getName() );
+        productDto.price( entity.getPrice() );
+        productDto.quantity( entity.getQuantity() );
+        productDto.sku( entity.getSku() );
 
-        return productDto;
+        return productDto.build();
     }
 
     @Override

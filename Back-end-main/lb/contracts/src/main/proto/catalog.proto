@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.example.contracts.grpc";
+option java_outer_classname = "CatalogProto";
+
+package catalog;
+
+service CatalogService {
+  rpc GetPrice (ItemRequest) returns (PriceResponse);
+  rpc GetStock (ItemRequest) returns (StockResponse);
+  rpc GetUserDiscount (UserRequest) returns (DiscountResponse);
+}
+
+message ItemRequest {
+  string sku = 1;
+}
+
+message UserRequest {
+  string username = 1;
+}
+
+message PriceResponse {
+  string sku = 1;
+  double price = 2;
+}
+
+message StockResponse {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+message DiscountResponse {
+  string username = 1;
+  int32 discountPercent = 2;
+}

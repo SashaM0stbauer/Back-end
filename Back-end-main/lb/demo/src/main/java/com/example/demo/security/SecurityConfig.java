@@ -2,6 +2,7 @@ package com.example.demo.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -13,11 +14,11 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity // Активує роботу @PreAuthorize (Критерій 7)
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    // Ланцюжок 1: JWT для прямого REST API (Критерій 5, 6)
     @Bean
+    @Profile("!local")
     @Order(1)
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
         JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
@@ -28,7 +29,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Обмеження доступу на рівні SecurityFilterChain (Критерій 6)
+                .requestMatchers("/api/integration/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
@@ -39,8 +40,8 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Ланцюжок 2: OIDC для браузерного інтерфейсу UI (Критерій 4)
     @Bean
+    @Profile("!local")
     @Order(2)
     public SecurityFilterChain uiSecurityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -48,6 +49,19 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             .oauth2Login(Customizer.withDefaults());
+
+        return http.build();
+    }
+
+    @Bean
+    @Profile("local")
+    public SecurityFilterChain localSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/integration/**").permitAll()
+                .anyRequest().authenticated()
+            );
 
         return http.build();
     }
