@@ -1,15 +1,38 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    url: jdbc:h2:file:./data/localdb;AUTO_SERVER=TRUE;MODE=PostgreSQL
     username: sa
     password:
     driver-class-name: org.h2.Driver
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
   liquibase:
     enabled: false
   autoconfigure:
     exclude:
       - org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
       - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+resilience4j:
+  retry:
+    instances:
+      catalogService:
+        maxAttempts: ${RESILIENCE_RETRY_MAX_ATTEMPTS:3}
+        waitDuration: ${RESILIENCE_RETRY_WAIT_MS:500ms}
+        retryExceptions:
+          - com.example.demo.exception.CatalogServiceUnavailableException
+        ignoreExceptions:
+          - com.example.demo.exception.CatalogItemNotFoundException
+  circuitbreaker:
+    instances:
+      catalogService:
+        slidingWindowSize: ${RESILIENCE_CB_WINDOW_SIZE:4}
+        minimumNumberOfCalls: ${RESILIENCE_CB_MIN_CALLS:4}
+        failureRateThreshold: ${RESILIENCE_CB_FAILURE_RATE:50}
+        waitDurationInOpenState: ${RESILIENCE_CB_WAIT_OPEN:10s}
+        permittedNumberOfCallsInHalfOpenState: ${RESILIENCE_CB_HALF_OPEN_CALLS:2}
+        recordExceptions:
+          - com.example.demo.exception.CatalogServiceUnavailableException
+        ignoreExceptions:
+          - com.example.demo.exception.CatalogItemNotFoundException
